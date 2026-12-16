@@ -6,8 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="DailyFlow">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12141A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" id="tc">
 <title>DailyFlow</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -19,7 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
 *::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
-html,body{height:100%;background:var(--bg)}
+html,body{height:100%;background:var(--bg);overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;-webkit-user-select:none;user-select:none}
@@ -31,7 +30,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </head>
 <body>
 <style>
-#app{max-width:520px;margin:0 auto;min-height:100%;position:relative;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
 #splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--ink);z-index:99;transition:opacity .4s}
 #splash.hide{opacity:0;pointer-events:none}
 #splash b{font-size:44px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
@@ -366,8 +365,8 @@ function render(){checkBadges();
   if(sub){h=SUB[sub.v](sub)}else h=V[tab]();
   app.innerHTML=h+(!sub&&(tab==='today'||tab==='calendar')?`<button class="fab" id="fab" aria-label="Thêm mới">${ic('plus')}</button>`:'');
   bindAll()}
-function go(t){tab=t;stack=[];try{history.replaceState(null,'','#'+t)}catch(e){}render();scrollTo(0,0)}
-function push(v,o={}){stack.push(Object.assign({v},o));render();scrollTo(0,0)}
+function go(t){tab=t;stack=[];try{history.replaceState(null,'','#'+t)}catch(e){}render();app.scrollTop=0}
+function push(v,o={}){stack.push(Object.assign({v},o));render();app.scrollTop=0}
 function pop(){stack.pop();render()}
 const back=t=>`<div class="top"><button class="ib" data-back aria-label="Quay lại">${ic('left')}</button><h1 style="font-size:22px;flex:1">${esc(t)}</h1></div>`;
 
@@ -694,6 +693,7 @@ function finishSurvey(A){const fresh=!S.profile.onboarded;S.profile.name=A.name.
   save();obEl.remove();obEl=null;$('#app').hidden=false;tabs.hidden=false;tab='today';sel=today();render();toast('Lịch trình của bạn đã sẵn sàng')}
 
 /* ---------- khởi động ---------- */
+{const mq=matchMedia('(prefers-color-scheme: dark)');const st=()=>{const t=document.getElementById('tc');if(t)t.content=mq.matches?'#12141A':'#FFFFFF'};st();mq.addEventListener&&mq.addEventListener('change',st)}
 const hs=location.hash.slice(1);if(TABS.some(t=>t[0]===hs))tab=hs;
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab)go(h)});
 function boot(){if(!S.profile.onboarded)startOnboard();else{$('#app').hidden=false;tabs.hidden=false;render()}}
