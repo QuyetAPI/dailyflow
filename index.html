@@ -31,13 +31,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <body>
 <style>
 #app{max-width:520px;margin:0 auto;min-height:100%;position:relative;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
-#splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--pri);color:#fff;z-index:99;transition:opacity .4s}
+#splash{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--ink);z-index:99;transition:opacity .4s}
 #splash.hide{opacity:0;pointer-events:none}
 #splash b{font-size:44px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
-#splash small{display:block;text-align:center;opacity:.85;font-size:15px;margin-top:8px}
+#splash small{display:block;text-align:center;color:var(--mut);font-size:15px;margin-top:8px}
 .logo{width:56px;height:56px;border-radius:18px;background:#fff;display:grid;place-items:center}
 </style>
-<div id="splash"><div><b><span class="logo"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#FF6B4A" stroke-width="2.4" stroke-linecap="round"><path d="M4 15c3-6 6-6 8 0s5 6 8 0"/><path d="M4 9c3-6 6-6 8 0s5 6 8 0" opacity=".45"/></svg></span>DailyFlow</b><small>Mỗi ngày một nhịp</small></div></div>
+<div id="splash"><div><b><span class="logo" style="background:var(--pri)"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 15c3-6 6-6 8 0s5 6 8 0"/><path d="M4 9c3-6 6-6 8 0s5 6 8 0" opacity=".45"/></svg></span>DailyFlow</b><small>Mỗi ngày một nhịp</small></div></div>
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 8px}
@@ -220,7 +220,7 @@ textarea.in{height:84px;padding:12px 14px;resize:vertical}
 .ob .dt i{height:8px;width:8px;border-radius:4px;background:var(--line);transition:.3s}
 .ob .dt i.on{width:26px;background:var(--pri)}
 .ob .skip{position:absolute;top:calc(18px + env(safe-area-inset-top));right:20px;color:var(--mut);font-weight:600;min-height:44px;padding:0 6px}
-.qz{flex:1;overflow-y:auto;padding-top:20px}
+.qz{flex:1;overflow-y:auto;padding-top:28px}
 .qz .bar{height:6px;border-radius:3px;background:var(--line);margin-bottom:26px}
 .qz .bar i{display:block;height:100%;border-radius:3px;background:var(--pri);transition:width .3s}
 .qz h1{font-size:27px}
@@ -678,7 +678,7 @@ function startSurvey(redo){$('#app').hidden=true;tabs.hidden=true;obEl&&obEl.rem
     if(q===1)body=`<h1>Bạn thường thức dậy lúc mấy giờ?</h1><p>Routine buổi sáng sẽ bắt đầu từ giờ này.</p>${['05:30','06:00','06:30','07:00','07:30','08:00'].map(t=>`<button class="opt ${A.wake===t?'on':''}" data-w="${t}"><span class="ic" style="background:#F59E0B">${ic('sun')}</span>${t}</button>`).join('')}`;
     if(q===2)body=`<h1>Bạn muốn đi ngủ lúc mấy giờ?</h1><p>Routine thư giãn sẽ bắt đầu trước đó một tiếng.</p>${['21:30','22:00','22:30','23:00','23:30','00:00'].map(t=>`<button class="opt ${A.sleep===t?'on':''}" data-sl="${t}"><span class="ic" style="background:#5B6CF0">${ic('moon')}</span>${t}</button>`).join('')}`;
     if(q===3)body=`<h1>Chúng tôi nên gọi bạn là gì?</h1><p>Tên chỉ hiển thị trong app.</p><input class="in" id="sn" value="${esc(A.name)}" placeholder="Tên của bạn" maxlength="30">`;
-    obEl.innerHTML=`<div class="row"><button class="ib" data-b aria-label="Quay lại" ${q===0&&!redo?'style="visibility:hidden"':''}>${ic('left')}</button><span class="sm mut" style="flex:1;text-align:right">${q+1}/${Q}</span></div><div class="qz"><div class="bar"><i style="width:${(q+1)/Q*100}%"></i></div>${body}</div><button class="btn w" data-n style="margin-top:12px">${q<Q-1?'Tiếp tục':'Tạo lịch trình của tôi'}</button>`;
+    obEl.innerHTML=`<div class="row" style="gap:14px;min-height:44px">${q>0||redo?`<button class="ib" data-b aria-label="Quay lại">${ic('left')}</button>`:''}<div class="bar" style="flex:1;height:6px;border-radius:3px;background:var(--line)"><i style="display:block;height:100%;border-radius:3px;background:var(--pri);width:${(q+1)/Q*100}%"></i></div><span class="sm mut">${q+1}/${Q}</span></div><div class="qz">${body}</div><button class="btn w" data-n style="margin-top:12px">${q<Q-1?'Tiếp tục':'Tạo lịch trình của tôi'}</button>`;
     const sn=$('#sn');if(sn){sn.oninput=()=>A.name=sn.value;sn.onkeydown=e=>{if(e.key==='Enter')obEl.querySelector('[data-n]').click()}}};
   obEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.g){A.goals=A.goals.includes(d.g)?A.goals.filter(x=>x!==d.g):[...A.goals,d.g];return draw()}
