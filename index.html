@@ -160,22 +160,25 @@ nav#tabs button.on{color:var(--pri)}
 <style>
 #ov{position:fixed;inset:0;z-index:40;pointer-events:none}
 .bk{position:absolute;inset:0;background:rgba(10,10,15,.45);opacity:0;transition:opacity .25s}
-.sh{position:absolute;left:50%;bottom:0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-#ov.open{pointer-events:auto}#ov.open .bk{opacity:1}#ov.open .sh{transform:translate(-50%,0)}
+.sh{position:absolute;left:0;right:0;margin:0 auto;bottom:0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#ov.open{pointer-events:auto}#ov.open .bk{opacity:1}#ov.open .sh{transform:translateY(0)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .shh h2{font-size:22px}
 label.f{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 6px}
-.in{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.in{display:block;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+input[type=time].in,input[type=date].in{text-align:left;line-height:50px}
+input.in::-webkit-date-and-time-value{text-align:left;margin:0}
+select.in{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
 textarea.in{height:84px;padding:12px 14px;resize:vertical}
 .wrap{display:flex;flex-wrap:wrap;gap:8px}
 .icg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .icg button{aspect-ratio:1;border-radius:14px;background:var(--card);display:grid;place-items:center;border:2px solid transparent}
 .icg button.on{border-color:var(--pri);background:var(--pri2)}
-.clg{display:flex;flex-wrap:wrap;gap:10px}
-.clg button{width:38px;height:38px;border-radius:50%;border:3px solid var(--bg);outline:2px solid transparent}
+.clg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.clg button{width:100%;max-width:40px;aspect-ratio:1;justify-self:center;border-radius:50%;border:3px solid var(--bg);outline:2px solid transparent}
 .clg button.on{outline-color:var(--ink)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .sub{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .sub .in{height:44px}
 .dlg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,10,15,.5);padding:24px}
@@ -516,7 +519,7 @@ function ics(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DailyFlow//VI
 
 /* ---------- trình sửa việc ---------- */
 function editTask(id,preset){const t0=id?S.tasks.find(x=>x.id===id):null;
-  const t=t0?JSON.parse(JSON.stringify(t0)):Object.assign({id:uid(),title:'',icon:'star',color:COLORS[0],start:'08:00',end:'',remind:null,repeat:{type:'daily',days:[1,2,3,4,5]},from:today(),note:'',subs:[]},preset||{});
+  const t=t0?JSON.parse(JSON.stringify(t0)):Object.assign({id:uid(),title:'',icon:'star',color:COLORS[0],start:fm(Math.ceil((new Date().getHours()*60+new Date().getMinutes()+5)/5)*5),end:'',remind:0,repeat:{type:'daily',days:[1,2,3,4,5]},from:today(),note:'',subs:[]},preset||{});
   if(!t.repeat.days)t.repeat.days=[];if(t.repeat.type==='once'&&!t.repeat.date)t.repeat.date=sel;
   const draw=()=>{openSheet(`<div class="shh"><h2>${t0?'Sửa việc':'Việc mới'}</h2><button class="ib" data-x aria-label="Đóng">${ic('x')}</button></div>
   <label class="f" for="tt">Tên việc</label><input class="in" id="tt" value="${esc(t.title)}" placeholder="Ví dụ: Uống nước" maxlength="60">
@@ -545,7 +548,7 @@ function editTask(id,preset){const t0=id?S.tasks.find(x=>x.id===id):null;
       if(t.end&&t.start&&tm(t.end)<=tm(t.start)){toast('Giờ kết thúc phải sau giờ bắt đầu');return}
       t.title=t.title.trim();if(t0)Object.assign(t0,t);else S.tasks.push(t);save();closeSheet();render();toast(t0?'Đã lưu thay đổi':'Đã thêm “'+t.title+'”')}};
     const ns=$('#ns');ns.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();grab();draw();setTimeout(()=>$('#ns').focus())}}};
-  draw();setTimeout(()=>{if(!t0)$('#tt').focus()},320)}
+  draw()}
 
 /* ---------- trình sửa routine ---------- */
 function editRoutine(id){const r0=id?S.routines.find(x=>x.id===id):null;
@@ -558,16 +561,17 @@ function editRoutine(id){const r0=id?S.routines.find(x=>x.id===id):null;
   <div class="two"><div><label class="f" for="rs">Giờ bắt đầu</label><input type="time" class="in" id="rs" value="${r.start}"></div><div><label class="f" for="rr">Nhắc</label><select class="in" id="rr">${[['','Không'],['0','Đúng giờ'],['5','Trước 5p'],['15','Trước 15p']].map(o=>`<option value="${o[0]}" ${String(r.remind??'')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div></div>
   <label class="f">Lặp lại</label><div class="wrap">${[1,2,3,4,5,6,0].map(d=>`<button class="chip ${r.repeat.type==='daily'||r.repeat.days.includes(d)?'on':''}" data-dw="${d}">${DOW[d]}</button>`).join('')}</div>
   <label class="f">Các bước (${r.steps.reduce((a,s)=>a+(+s.min||0),0)} phút)</label>
-  ${r.steps.map((s,i)=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="sub" style="margin:0"><select class="in" style="width:64px;padding:0 6px" data-sic="${i}" aria-label="Biểu tượng bước">${TICONS.map(n=>`<option ${s.icon===n?'selected':''}>${n}</option>`).join('')}</select><input class="in" data-st="${i}" value="${esc(s.title)}" placeholder="Bước ${i+1}"><input class="in" type="number" min="1" max="180" data-sm="${i}" value="${s.min}" style="width:70px" aria-label="Số phút"></div>
+  ${r.steps.map((s,i)=>`<div class="card" style="padding:10px;margin-bottom:8px"><div class="sub" style="margin:0"><button class="ib" style="flex:none;width:44px;height:44px;background:var(--card2)" data-scy="${i}" aria-label="Đổi biểu tượng bước">${ic(s.icon)}</button><input class="in" data-st="${i}" value="${esc(s.title)}" placeholder="Bước ${i+1}"><input class="in" type="number" min="1" max="180" data-sm="${i}" value="${s.min}" style="width:70px" aria-label="Số phút"></div>
   <div class="row" style="justify-content:flex-end;gap:4px;margin-top:4px"><button class="ib" style="width:40px;height:40px" data-up="${i}" aria-label="Lên">${ic('left').replace('class="i ','style="transform:rotate(90deg)" class="i ')}</button><button class="ib" style="width:40px;height:40px" data-sx="${i}" aria-label="Xoá bước">${ic('trash')}</button></div></div>`).join('')}
   <button class="btn g w" data-sa>${ic('plus')} Thêm bước</button>
   <button class="btn w" data-save style="margin-top:18px">${r0?'Lưu thay đổi':'Tạo routine'}</button>
   ${r0?`<button class="btn d w" data-rdel style="margin-top:10px">${ic('trash')} Xoá routine</button>`:''}`,bind)};
   const grab=()=>{r.name=$('#rn').value;r.start=$('#rs').value;const v=$('#rr').value;r.remind=v===''?null:+v;
-    sh.querySelectorAll('[data-st]').forEach(i=>r.steps[+i.dataset.st].title=i.value);sh.querySelectorAll('[data-sm]').forEach(i=>r.steps[+i.dataset.sm].min=Math.max(1,Math.min(180,+i.value||1)));sh.querySelectorAll('[data-sic]').forEach(i=>r.steps[+i.dataset.sic].icon=i.value)};
+    sh.querySelectorAll('[data-st]').forEach(i=>r.steps[+i.dataset.st].title=i.value);sh.querySelectorAll('[data-sm]').forEach(i=>r.steps[+i.dataset.sm].min=Math.max(1,Math.min(180,+i.value||1)));};
   const bind=s=>{s.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if('x' in d)return closeSheet();if(d.ic){grab();r.icon=d.ic;return draw()}if(d.cl){grab();r.color=d.cl;return draw()}
     if(d.dw){grab();const v=+d.dw;let a=r.repeat.type==='daily'?[0,1,2,3,4,5,6]:r.repeat.days;a=a.includes(v)?a.filter(x=>x!==v):[...a,v];r.repeat={type:a.length===7?'daily':'weekly',days:a};return draw()}
+    if(d.scy){grab();const st=r.steps[+d.scy];st.icon=TICONS[(TICONS.indexOf(st.icon)+1)%TICONS.length];return draw()}
     if('sa' in d){grab();r.steps.push({id:uid(),title:'',icon:'star',min:5});return draw()}
     if(d.sx){grab();if(r.steps.length>1)r.steps.splice(+d.sx,1);return draw()}
     if(d.up){grab();const i=+d.up;if(i>0){[r.steps[i-1],r.steps[i]]=[r.steps[i],r.steps[i-1]]}return draw()}
